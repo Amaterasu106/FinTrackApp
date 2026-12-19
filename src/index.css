@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --fintrack-canvas: #F6F3EC;
+    --fintrack-card: #FFFFFF;
+    --fintrack-obsidian: #18181B;
+    --fintrack-obsidian-ink: #FAFAFA;
+    --fintrack-lime: #C2F249;
+    --fintrack-lime-ink: #14180A;
+    --fintrack-ink: #18181B;
+    --fintrack-muted: #63615B;
+    --fintrack-border: rgba(24, 24, 27, 0.09);
+    --fintrack-shadow: 0 2px 10px rgba(24, 24, 27, 0.05);
+    --fintrack-positive: #059669;
+    --fintrack-warning: #B45309;
+    --sketch-radius: 24px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--fintrack-canvas);
+    color: var(--fintrack-ink);
+    overflow-x: hidden;
+  }
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+.font-sketch {
+  font-family: 'Patrick Hand', cursive;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.fintrack-card {
+  background-color: var(--fintrack-card);
+  color: var(--fintrack-ink);
+  border-radius: var(--sketch-radius);
+  border: 1.5px solid var(--fintrack-border);
+  box-shadow: var(--fintrack-shadow);
+}
+
+.fintrack-obsidian-card {
+  background-color: var(--fintrack-obsidian);
+  color: var(--fintrack-obsidian-ink);
+  border-radius: var(--sketch-radius);
+  border: 1px solid var(--fintrack-border);
+}
+
+.fintrack-lime-card {
+  background-color: var(--fintrack-lime);
+  color: var(--fintrack-lime-ink);
+  border-radius: var(--sketch-radius);
+}
+
+.fintrack-btn {
+  border-radius: 9999px;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+}
+
+.fintrack-btn:active {
+  transform: scale(0.95);
+}
+
+.pattern-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--fintrack-ink) 15%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.pattern-lined {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 27px,
+    color-mix(in srgb, var(--fintrack-ink) 10%, transparent) 28px
+  );
+}
+
+.pattern-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--fintrack-ink) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--fintrack-ink) 8%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.pattern-plain {
+  background-image: none;
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-bottom {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
