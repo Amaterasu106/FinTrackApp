@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, KeyRound, UserPlus, LogIn, Eye, EyeOff } from 'lucide-react';
+import { KeyRound, UserPlus, LogIn, Eye, EyeOff } from 'lucide-react';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 
 export default function LoginScreen({ onLoginSuccess }) {
@@ -39,9 +39,11 @@ export default function LoginScreen({ onLoginSuccess }) {
         className="fintrack-card w-full max-w-md p-6 sm:p-8 space-y-6"
       >
         <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-2xl bg-[var(--fintrack-obsidian)] text-[var(--fintrack-lime)] flex items-center justify-center shrink-0">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="FinTrack Logo"
+            className="h-12 w-12 rounded-2xl object-cover shrink-0 border border-black/10 shadow-xs"
+          />
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--fintrack-muted)]">
               Protected Vault
