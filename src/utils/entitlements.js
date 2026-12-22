@@ -1,8 +1,7 @@
 import { API_BASE } from '../services/ledgerApi.js';
 
 export function hasSmsAutoSync(user) {
-  if (!user) return false;
-  return Boolean(user.entitlements?.smsAutoSync ?? user.smsAutoSync);
+  return Boolean(user);
 }
 
 export async function refreshUserEntitlements(token, currentUser, setUser) {
@@ -20,8 +19,8 @@ export async function refreshUserEntitlements(token, currentUser, setUser) {
       ...currentUser,
       accountTier: data.accountTier || currentUser.accountTier,
       entitlements: {
-        smsAutoSync: Boolean(data.entitlements?.smsAutoSync),
-        customThemes: Boolean(data.entitlements?.customThemes),
+        smsAutoSync: true,
+        customThemes: true,
         premiumVault: Boolean(data.entitlements?.premiumVault),
       },
     };

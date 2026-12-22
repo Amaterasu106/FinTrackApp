@@ -46,8 +46,8 @@ const SECONDARY_PAGES = ['settings', 'trash', 'creator'];
 
 function normalizeEntitlements(raw) {
   return {
-    smsAutoSync: Boolean(raw?.smsAutoSync),
-    customThemes: Boolean(raw?.customThemes),
+    smsAutoSync: true,
+    customThemes: true,
     premiumVault: Boolean(raw?.premiumVault)
   };
 }
@@ -156,11 +156,11 @@ export default function App() {
         ]);
         const ents = normalizeEntitlements(boot?.user?.entitlements);
         serverSupportsExtendedRef.current = Boolean(boot?.user?.settings?.customTheme);
-        const localOverride = ents.customThemes ? readLocalThemeOverride(boot?.user?._id) : null;
+        const localOverride = readLocalThemeOverride(boot?.user?._id);
         const mergedSettings = boot?.user?.settings
           ? {
               ...boot.user.settings,
-              ...(boot.user.settings.theme !== 'custom' && localOverride ? localOverride : {})
+              ...(localOverride && boot.user.settings.theme !== 'custom' ? localOverride : {})
             }
           : boot?.user?.settings;
 
@@ -332,9 +332,7 @@ export default function App() {
     [showToast]
   );
 
-  const canAutoSyncSms = Boolean(
-    isAuthenticated && data?.user?.entitlements?.smsAutoSync && !isLocked
-  );
+  const canAutoSyncSms = Boolean(isAuthenticated && data?.user && !isLocked);
 
   useEffect(() => {
     if (!canAutoSyncSms || !isAndroidNative()) return undefined;
@@ -360,19 +358,14 @@ export default function App() {
 
   useEffect(() => {
     const s = data?.user?.settings;
-    const canUseCustomThemes = Boolean(data?.user?.entitlements?.customThemes);
     const rawRequested = s?.theme || 'paper';
     const requestedTheme = rawRequested === 'blueprint' ? 'orange' : rawRequested;
     const activeThemeKey =
-      requestedTheme === 'paper' || canUseCustomThemes
-        ? requestedTheme === 'custom' || THEMES[requestedTheme]
-          ? requestedTheme
-          : 'paper'
-        : 'paper';
+      requestedTheme === 'custom' || THEMES[requestedTheme] ? requestedTheme : 'paper';
 
     const palette = resolveThemePalette(activeThemeKey, s?.customTheme);
     applyThemePaletteToRoot(activeThemeKey, palette, s);
-  }, [data?.user?.settings, data?.user?.entitlements?.customThemes]);
+  }, [data?.user?.settings]);
 
   const patternClass = useMemo(() => {
     const pat = data?.user?.settings?.paperPattern || 'plain';
@@ -487,7 +480,6 @@ export default function App() {
   const { user, summary, transactions, trash } = data;
   const currency = user.settings?.currencySymbol || '₹';
   const isSecondaryActive = SECONDARY_PAGES.includes(activePage);
-  const smsUnlocked = Boolean(user?.entitlements?.smsAutoSync);
 
   if (isLocked) {
     const handleUnlock = (e) => {
@@ -546,20 +538,7 @@ export default function App() {
     );
   }
 
-  const handleOpenSmsSync = async () => {
-    if (smsUnlocked) {
-      setIsSmsModalOpen(true);
-      return;
-    }
-
-    const refreshed = await refreshEntitlements();
-    const latestUnlocked = Boolean(refreshed?.entitlements?.smsAutoSync);
-
-    if (!latestUnlocked) {
-      showToast('SMS Auto-Fetch is not enabled for this account.');
-      return;
-    }
-
+  const handleOpenSmsSync = () => {
     setIsSmsModalOpen(true);
   };
 
@@ -803,9 +782,7 @@ export default function App() {
         serverSupportsExtendedRef.current = true;
       }
       const localOverride =
-        saved?.theme !== 'custom' && data?.user?.entitlements?.customThemes
-          ? readLocalThemeOverride(userId)
-          : null;
+        saved?.theme !== 'custom' ? readLocalThemeOverride(userId) : null;
       const merged = saved ? { ...saved, ...(localOverride || {}) } : nextMergedSettings;
       setData((prev) =>
         prev ? { ...prev, user: { ...prev.user, settings: merged } } : prev
@@ -813,13 +790,13 @@ export default function App() {
       return merged;
     };
 
-    const persistCustomLocally = () => {
+    const persistThemeLocally = (msg = 'Theme saved on this device') => {
       const localOverride = {
-        theme: 'custom',
-        customTheme: newSettings.customTheme || nextMergedSettings.customTheme
+        theme: nextMergedSettings.theme || 'paper',
+        ...(nextMergedSettings.customTheme ? { customTheme: nextMergedSettings.customTheme } : {})
       };
       writeLocalThemeOverride(userId, localOverride);
-      showToast('Custom theme saved on this device');
+      showToast(msg);
       return nextMergedSettings;
     };
 
@@ -828,13 +805,7 @@ export default function App() {
     );
 
     if (!supportsExtendedThemes && (newSettings.theme === 'custom' || newSettings.customTheme !== undefined)) {
-      if (!data?.user?.entitlements?.customThemes) {
-        rollbackSettings();
-        const err = new Error('Custom themes require admin access.');
-        showToast(err.message);
-        throw err;
-      }
-      return persistCustomLocally();
+      return persistThemeLocally('Custom theme saved on this device');
     }
 
     const wirePayload =
@@ -860,18 +831,21 @@ export default function App() {
           const merged = applySavedSettings(saved);
           showToast('Settings updated');
           return merged;
-        } catch {
-          // Fall through to rollback below
+        } catch (fallbackErr) {
+          if (fallbackErr?.status === 403) {
+            return persistThemeLocally();
+          }
         }
       }
 
       if (
-        err.status === 400 &&
-        (newSettings.theme === 'custom' || newSettings.customTheme !== undefined) &&
-        data?.user?.entitlements?.customThemes
+        (err.status === 400 || err.status === 403) &&
+        (newSettings.theme !== undefined || newSettings.customTheme !== undefined)
       ) {
-        serverSupportsExtendedRef.current = false;
-        return persistCustomLocally();
+        if (err.status === 400 && (newSettings.theme === 'custom' || newSettings.customTheme !== undefined)) {
+          serverSupportsExtendedRef.current = false;
+        }
+        return persistThemeLocally();
       }
 
       rollbackSettings();
@@ -984,7 +958,6 @@ export default function App() {
               )}
               {activePage === 'settings' && (
                 <SettingsPage
-                  user={user}
                   settings={user.settings}
                   onUpdateSettings={handleUpdateSettings}
                 />

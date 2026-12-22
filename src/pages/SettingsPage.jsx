@@ -49,7 +49,7 @@ const FONT_SCALES = [
   { value: 1.1, label: 'Large' }
 ];
 
-export default function SettingsPage({ user, settings = {}, onUpdateSettings }) {
+export default function SettingsPage({ settings = {}, onUpdateSettings }) {
   const [pinDraft, setPinDraft] = useState(null);
   const [pinSaved, setPinSaved] = useState(false);
   const [pinError, setPinError] = useState('');
@@ -59,7 +59,7 @@ export default function SettingsPage({ user, settings = {}, onUpdateSettings }) 
   const [themeNotice, setThemeNotice] = useState('');
   const [privacyOpen, setPrivacyOpen] = useState(false);
 
-  const canUseCustomThemes = Boolean(user?.entitlements?.customThemes);
+  const canUseCustomThemes = true;
   const rawActiveTheme = settings.theme || 'paper';
   const activeTheme = rawActiveTheme === 'blueprint' ? 'orange' : rawActiveTheme;
   const activePattern = settings.paperPattern || 'plain';
@@ -76,10 +76,6 @@ export default function SettingsPage({ user, settings = {}, onUpdateSettings }) 
 
   const handleSelectTheme = async (themeObj) => {
     setThemeNotice('');
-    if (themeObj.isPremium && !canUseCustomThemes) {
-      setThemeNotice('This theme is available on enabled accounts.');
-      return;
-    }
     try {
       const payload =
         themeObj.id === 'custom'
@@ -178,7 +174,7 @@ export default function SettingsPage({ user, settings = {}, onUpdateSettings }) 
       <section className="fintrack-obsidian-card p-5 sm:p-6 flex items-center justify-between gap-4">
         <div>
           <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[var(--fintrack-lime)] text-[10px] font-extrabold uppercase tracking-wider">
-            {canUseCustomThemes ? 'Custom Themes Unlocked' : 'Standard Edition'}
+            All Themes Unlocked
           </span>
           <h2 className="font-hand text-2xl sm:text-3xl font-bold mt-1">
             {currentThemeMeta.label}
